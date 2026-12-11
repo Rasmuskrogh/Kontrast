@@ -1,0 +1,69 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9c6c1bca-2022-484d-88d9-237b48bece2a",
+  "prevIds": [
+    "b97bc7a4-90fa-496f-a3e0-0816e8a888fa"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "scans",
+        "created_at"
+      ],
+      "writes": [
+        "s|col|public.scans.created_at",
+        "n|col|public.scans.created_at",
+        "e|col|public.scans.created_at"
+      ],
+      "reads": [
+        "n|tbl|public.scans",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "scans",
+        "created_t"
+      ],
+      "writes": [
+        "s|col|public.scans.created_t",
+        "n|col|public.scans.created_t",
+        "e|col|public.scans.created_t"
+      ],
+      "reads": [
+        "n|tbl|public.scans",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scans",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"scans\",\"created_t\"]"
+    }
+  ]
+}
