@@ -1,5 +1,5 @@
 import { db } from '@/db';
-import { scans } from '@/db/schema';
+import { scans, violations } from '@/db/schema';
 import { scanUrl } from '@/lib/scanner';
 
 export async function GET() {
@@ -20,10 +20,20 @@ export async function POST( request: Request) {
         const result = await scanUrl(url);
 
         const inserted = await db.insert(scans).values({ url, score: result.score}).returning();
+        const scan = inserted[0];
+
+        if (result.violations.length > 0) {
+            await db.insert(violations).values(
+                result.violations.map((violation) => ({
+                    ...violation,
+                    scanId: scan.id
+                }))
+            )
+        }
 
         return Response.json(
             {
-                scan: inserted[0],
+                scan: scan,
                 title: result.title,
                 voilationCount: result.violationCount,
                 durationMs: result.durationMs,

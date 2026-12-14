@@ -36,6 +36,13 @@ export async function scanUrl(url: string) {
             score: score,
             violationCount: results.violations.length,
             durationMs: Date.now() - start,
+            violations: results.violations.map((violation) => ({
+                ruleId: violation.id,
+                impact: violation.impact ?? null,
+                help: violation.help,
+                helpUrl: violation.helpUrl,
+                nodeCount: violation.nodes.length,
+            }))
         };
     } finally {
         await browser.close();
