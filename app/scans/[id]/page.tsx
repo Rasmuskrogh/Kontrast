@@ -14,18 +14,26 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
         notFound();
     }
 
-    const foundScans = await db.select().from(scans).where(eq(scans.id, scanId));
-    const scan = foundScans[0];
+    const rows = await db
+        .select()
+        .from(scans)
+        .leftJoin(violations, eq(violations.scanId, scans.id))
+        .where(eq(scans.id, scanId));
 
-    if (!scan) {
-        notFound();
+    if (rows.length === 0) {
+        return notFound();
     }
-
-    const scanViolations = await db.select().from(violations).where(eq(violations.scanId, scan.id));
+    
+    const scan = rows[0].scans;
+    const scanViolations = rows
+    .map((row) => row.violations)
+    .filter((violations) => violations !== null);
+    
     scanViolations.sort((a, b) => (order[a.impact ?? ''] ?? 4) - (order[b.impact ?? ''] ?? 4));
+    
     return (
         <main>
-            <p>
+            <p> 
                 <Link href="/scans">← Alla skanningar</Link>
             </p>
 
