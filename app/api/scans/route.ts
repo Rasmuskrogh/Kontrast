@@ -1,6 +1,6 @@
 import { db } from '@/db';
-import { scans, violations } from '@/db/schema';
-import { scanUrl } from '@/lib/scanner';
+import { scans } from '@/db/schema';
+import { createScan } from '@/lib/create-scan';
 import { scanRequestSchema } from '@/lib/schemas';
 
 export async function GET() {
@@ -18,29 +18,17 @@ export async function POST( request: Request) {
     const url  = parsed.data.url;
 
     try {
-        const result = await scanUrl(url);
-
-        const inserted = await db.insert(scans).values({ url, score: result.score}).returning();
-        const scan = inserted[0];
-
-        if (result.violations.length > 0) {
-            await db.insert(violations).values(
-                result.violations.map((violation) => ({
-                    ...violation,
-                    scanId: scan.id
-                }))
-            )
-        }
-
+        const { scan, result} = await createScan(url);
         return Response.json(
             {
                 scan: scan,
                 title: result.title,
-                voilationCount: result.violationCount,
+                violationCount: result.violationCount,
                 durationMs: result.durationMs,
             },
             { status: 201}
         );
+        
     } catch (error) {
         console.error('Skanningen miusslyckades', error);
         return Response.json({ error: 'Skanningen misslyckades' }, { status: 500})

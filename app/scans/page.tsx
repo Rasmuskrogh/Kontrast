@@ -2,6 +2,7 @@ import Link from "next/link";
 import { desc } from 'drizzle-orm'
 import { db } from '@/db'
 import { scans } from '@/db/schema'
+import { startScan } from './actions';
 
 export default async function ScansPage() {
     const allScans = await db.select().from(scans).orderBy(desc(scans.createdAt));
@@ -9,7 +10,11 @@ export default async function ScansPage() {
     return (
         <main>
             <h1>Skanningar</h1>
-
+            <form action={startScan}>
+                <label htmlFor="url">Adress att skanna</label>
+                <input id="url" name="url" required placeholder="https://" />
+                <button type="submit">Skanna</button>
+            </form>
             {allScans.length === 0 ? (
                 <p>Inga skanningar än.</p>
             ) : (
